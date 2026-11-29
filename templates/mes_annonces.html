@@ -45,55 +45,83 @@
     </div>
   </div>
 
-  <!-- Liste des annonces (exemples visuels en attendant le back-end) -->
+  <!-- Liste des annonces (exemples visuels ; balises Jinja prêtes pour le back-end) -->
   <div id="annonces-list" class="space-y-4">
 
+    {# === MODÈLE JINJA POUR LE BACK-END (décommenter la boucle et supprimer les 2 cartes d'exemple en dessous) === #}
+    {# {% for annonce in annonces %} #}
     <!-- Carte 1 : disponible -->
     <article class="annonce-card bg-white rounded-xl border border-stone-200 p-4 shadow-sm flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between transition hover:border-[#00A300]"
-             data-status="available" data-title="vélo de ville">
+             data-status="available" {# data-status="{{ 'sold' if annonce['is_sold'] == 1 else 'available' }}" #}
+             data-title="vélo de ville" {# data-title="{{ annonce['title'] | lower }}" #}>
       <div class="flex items-center gap-4 min-w-0">
         <div class="w-24 h-20 rounded-lg bg-stone-100 border border-stone-200 overflow-hidden flex items-center justify-center shrink-0">
-          <i class="fa-regular fa-image text-stone-400 text-xl"></i>
+          <img src="/static/uploads/exemple1.jpg"
+               {# src="{{ url_for('static', filename='uploads/' + (annonce['image_filename'] or 'default.jpg')) }}" #}
+               alt="Vélo de ville" {# alt="{{ annonce['title'] }}" #}
+               onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+               class="w-full h-full object-cover">
+          <i class="fa-regular fa-image text-stone-400 text-xl hidden"></i>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="status-badge inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded bg-green-100 text-[#00A300]">
-              En vente
+            {# {% if annonce["is_sold"] == 1 %} #}
+              {# <span class="status-badge inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded bg-stone-900 text-[#FFE600]">Vendu</span> #}
+            {# {% else %} #}
+              <span class="status-badge inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded bg-green-100 text-[#00A300]">
+                En vente
+              </span>
+            {# {% endif %} #}
+            <span class="text-xs text-stone-400">
+              {# {{ annonce["city"] }} • Publiée le {{ annonce["created_at"][:10] }} #}
+              Grenoble • Publiée le 2026-11-27
             </span>
-            <span class="text-xs text-stone-400">Grenoble • Publiée le 2026-11-27</span>
           </div>
-          <h2 class="text-base font-bold text-stone-900 truncate mt-1">Vélo de ville</h2>
-          <p class="text-sm font-bold text-[#00A300]">85 €</p>
+          <h2 class="text-base font-bold text-stone-900 truncate mt-1">
+            {# {{ annonce["title"] }} #}
+            Vélo de ville
+          </h2>
+          <p class="text-sm font-bold text-[#00A300]">
+            {# {{ annonce["price"] }} € #}
+            85 €
+          </p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+        {# Back-end : entourer ce bouton d'un <form method="POST" action="{{ url_for('toggle_sold', annonce_id=annonce['id']) }}"> #}
         <button type="button" onclick="toggleSold(this)"
                 class="toggle-sold-btn px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-900 hover:text-[#FFE600] text-stone-700 transition inline-flex items-center gap-1.5">
           <i class="fa-solid fa-check"></i>
           <span>Marquer vendu</span>
         </button>
-        <a href="/annonce/1"
+        <a href="/annonce/1" {# href="{{ url_for('detail_annonce', annonce_id=annonce['id']) }}" #}
            class="px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:border-[#00A300] text-stone-700 transition">
           Voir
         </a>
-        <a href="/annonce/1/modifier"
+        <a href="/annonce/1/modifier" {# href="{{ url_for('modifier_annonce', annonce_id=annonce['id']) }}" #}
            class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#00A300] bg-white hover:bg-[#00A300] text-[#00A300] hover:text-[#FFE600] transition">
           Modifier
         </a>
         <button type="button" onclick="openDeleteModal(this, 'Vélo de ville')"
+                {# onclick="openDeleteModal(this, '{{ annonce['title'] | e }}', '{{ url_for('supprimer_annonce', annonce_id=annonce['id']) }}')" #}
                 class="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-300 bg-white hover:bg-red-50 text-red-700 transition">
           <i class="fa-regular fa-trash-can"></i>
         </button>
       </div>
     </article>
+    {# {% endfor %} #}
 
-    <!-- Carte 2 : disponible -->
+    <!-- Carte 2 : exemple visuel (à supprimer lors du branchement back-end) -->
     <article class="annonce-card bg-white rounded-xl border border-stone-200 p-4 shadow-sm flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between transition hover:border-[#00A300]"
              data-status="available" data-title="calculatrice ti-83">
       <div class="flex items-center gap-4 min-w-0">
         <div class="w-24 h-20 rounded-lg bg-stone-100 border border-stone-200 overflow-hidden flex items-center justify-center shrink-0">
-          <i class="fa-regular fa-image text-stone-400 text-xl"></i>
+          <img src="/static/uploads/default.jpg"
+               alt="Calculatrice TI-83"
+               onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+               class="w-full h-full object-cover">
+          <i class="fa-regular fa-image text-stone-400 text-xl hidden"></i>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
@@ -128,12 +156,16 @@
       </div>
     </article>
 
-    <!-- Carte 3 : déjà vendue -->
+    <!-- Carte 3 : exemple visuel vendu (à supprimer lors du branchement back-end) -->
     <article class="annonce-card bg-white rounded-xl border border-stone-200 p-4 shadow-sm flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between transition hover:border-[#00A300]"
              data-status="sold" data-title="bureau d'étudiant">
       <div class="flex items-center gap-4 min-w-0">
         <div class="w-24 h-20 rounded-lg bg-stone-100 border border-stone-200 overflow-hidden flex items-center justify-center shrink-0">
-          <i class="fa-regular fa-image text-stone-400 text-xl"></i>
+          <img src="/static/uploads/exemple1.jpg"
+               alt="Bureau d'étudiant"
+               onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+               class="w-full h-full object-cover">
+          <i class="fa-regular fa-image text-stone-400 text-xl hidden"></i>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
@@ -199,6 +231,7 @@
               class="px-4 py-2 text-sm font-medium text-stone-700 bg-white border border-stone-300 hover:bg-stone-50 rounded-lg transition">
         Annuler
       </button>
+      {# Back-end : remplacer le bouton ci-dessous par un <form id="delete-form" method="POST" action=""> avec <button type="submit"> #}
       <button type="button" onclick="confirmDeleteCard()"
               class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition">
         Oui, supprimer
@@ -284,9 +317,11 @@
     applyFilters();
   }
 
-  function openDeleteModal(button, title) {
+  function openDeleteModal(button, title, deleteUrl) {
     cardToDelete = button.closest(".annonce-card");
     document.getElementById("modal-annonce-title").textContent = title;
+    const form = document.getElementById("delete-form");
+    if (form && deleteUrl) form.action = deleteUrl;
     deleteModal.classList.remove("hidden");
   }
 
