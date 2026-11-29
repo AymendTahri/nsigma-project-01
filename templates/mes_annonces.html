@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+
+{% block title %}Mes annonces — lebonimag{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+
+  <!-- En-tête de la page -->
+  <div class="pb-5 border-b border-stone-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-stone-900">Mes annonces</h1>
+      <p class="text-sm text-stone-500 mt-1">
+        Gérez vos annonces publiées, changez leur statut ou modifiez-les en un clic.
+      </p>
+    </div>
+
+    <a href="/ajouter"
+       class="inline-flex items-center justify-center gap-2 bg-[#00A300] hover:bg-[#008800] text-white hover:text-[#FFE600] text-sm font-medium px-4 py-2.5 rounded-lg transition shrink-0">
+      <i class="fa-solid fa-plus text-xs"></i>
+      <span>Déposer une annonce</span>
+    </a>
+  </div>
+
+  <!-- Barre d'onglets (Toutes / En vente / Vendues) + recherche rapide -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div class="inline-flex bg-white p-1 rounded-lg border border-stone-200 shadow-sm w-fit">
+      <button type="button" data-filter="all"
+              class="filter-tab px-3.5 py-1.5 rounded-md text-sm font-medium bg-[#00A300] text-white transition">
+        Toutes (<span id="count-all">3</span>)
+      </button>
+      <button type="button" data-filter="available"
+              class="filter-tab px-3.5 py-1.5 rounded-md text-sm font-medium text-stone-600 hover:text-stone-900 transition">
+        En vente (<span id="count-available">2</span>)
+      </button>
+      <button type="button" data-filter="sold"
+              class="filter-tab px-3.5 py-1.5 rounded-md text-sm font-medium text-stone-600 hover:text-stone-900 transition">
+        Vendues (<span id="count-sold">1</span>)
+      </button>
+    </div>
+
+    <div class="relative sm:w-64">
+      <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-xs"></i>
+      <input type="text" id="search-input" placeholder="Filtrer mes annonces..."
+             class="w-full pl-8 pr-3 py-2 bg-white border border-stone-300 rounded-lg text-sm focus:outline-none focus:border-[#00A300]">
+    </div>
+  </div>
+
+  <!-- Liste des annonces (exemples visuels en attendant le back-end) -->
+  <div id="annonces-list" class="space-y-4">
+
+    <!-- Carte 1 : disponible -->
+    <article class="annonce-card bg-white rounded-xl border border-stone-200 p-4 shadow-sm flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between transition hover:border-[#00A300]"
+             data-status="available" data-title="vélo de ville">
+      <div class="flex items-center gap-4 min-w-0">
+        <div class="w-24 h-20 rounded-lg bg-stone-100 border border-stone-200 overflow-hidden flex items-center justify-center shrink-0">
+          <i class="fa-regular fa-image text-stone-400 text-xl"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="status-badge inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded bg-green-100 text-[#00A300]">
+              En vente
+            </span>
+            <span class="text-xs text-stone-400">Grenoble • Publiée le 2026-11-27</span>
+          </div>
+          <h2 class="text-base font-bold text-stone-900 truncate mt-1">Vélo de ville</h2>
+          <p class="text-sm font-bold text-[#00A300]">85 €</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+        <button type="button" onclick="toggleSold(this)"
+                class="toggle-sold-btn px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-900 hover:text-[#FFE600] text-stone-700 transition inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-check"></i>
+          <span>Marquer vendu</span>
+        </button>
+        <a href="/annonce/1"
+           class="px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:border-[#00A300] text-stone-700 transition">
+          Voir
+        </a>
+        <a href="/annonce/1/modifier"
+           class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#00A300] bg-white hover:bg-[#00A300] text-[#00A300] hover:text-[#FFE600] transition">
+          Modifier
+        </a>
+        <button type="button" onclick="openDeleteModal(this, 'Vélo de ville')"
+                class="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-300 bg-white hover:bg-red-50 text-red-700 transition">
+          <i class="fa-regular fa-trash-can"></i>
+        </button>
+      </div>
+    </article>
+
+    <!-- Carte 2 : disponible -->
+    <article class="annonce-card bg-white rounded-xl border border-stone-200 p-4 shadow-sm flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between transition hover:border-[#00A300]"
+             data-status="available" data-title="calculatrice ti-83">
+      <div class="flex items-center gap-4 min-w-0">
+        <div class="w-24 h-20 rounded-lg bg-stone-100 border border-stone-200 overflow-hidden flex items-center justify-center shrink-0">
+          <i class="fa-regular fa-image text-stone-400 text-xl"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="status-badge inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded bg-green-100 text-[#00A300]">
+              En vente
+            </span>
+            <span class="text-xs text-stone-400">Saint-Martin-d'Hères • Publiée le 2026-11-26</span>
+          </div>
+          <h2 class="text-base font-bold text-stone-900 truncate mt-1">Calculatrice TI-83</h2>
+          <p class="text-sm font-bold text-[#00A300]">40 €</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+        <button type="button" onclick="toggleSold(this)"
+                class="toggle-sold-btn px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-900 hover:text-[#FFE600] text-stone-700 transition inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-check"></i>
+          <span>Marquer vendu</span>
+        </button>
+        <a href="/annonce/1"
+           class="px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:border-[#00A300] text-stone-700 transition">
+          Voir
+        </a>
+        <a href="/annonce/1/modifier"
+           class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#00A300] bg-white hover:bg-[#00A300] text-[#00A300] hover:text-[#FFE600] transition">
+          Modifier
+        </a>
+        <button type="button" onclick="openDeleteModal(this, 'Calculatrice TI-83')"
+                class="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-300 bg-white hover:bg-red-50 text-red-700 transition">
+          <i class="fa-regular fa-trash-can"></i>
+        </button>
+      </div>
+    </article>
+
+    <!-- Carte 3 : déjà vendue -->
+    <article class="annonce-card bg-white rounded-xl border border-stone-200 p-4 shadow-sm flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between transition hover:border-[#00A300]"
+             data-status="sold" data-title="bureau d'étudiant">
+      <div class="flex items-center gap-4 min-w-0">
+        <div class="w-24 h-20 rounded-lg bg-stone-100 border border-stone-200 overflow-hidden flex items-center justify-center shrink-0">
+          <i class="fa-regular fa-image text-stone-400 text-xl"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="status-badge inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded bg-stone-900 text-[#FFE600]">
+              Vendu
+            </span>
+            <span class="text-xs text-stone-400">Grenoble • Publiée le 2026-11-24</span>
+          </div>
+          <h2 class="text-base font-bold text-stone-900 truncate mt-1">Bureau d'étudiant</h2>
+          <p class="text-sm font-bold text-[#00A300]">50 €</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+        <button type="button" onclick="toggleSold(this)"
+                class="toggle-sold-btn px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-[#00A300] hover:text-white text-stone-700 transition inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>Remettre en vente</span>
+        </button>
+        <a href="/annonce/1"
+           class="px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:border-[#00A300] text-stone-700 transition">
+          Voir
+        </a>
+        <a href="/annonce/1/modifier"
+           class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#00A300] bg-white hover:bg-[#00A300] text-[#00A300] hover:text-[#FFE600] transition">
+          Modifier
+        </a>
+        <button type="button" onclick="openDeleteModal(this, 'Bureau d\'étudiant')"
+                class="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-300 bg-white hover:bg-red-50 text-red-700 transition">
+          <i class="fa-regular fa-trash-can"></i>
+        </button>
+      </div>
+    </article>
+
+  </div>
+
+  <!-- Message affiché si aucune annonce ne correspond -->
+  <div id="empty-state" class="hidden bg-white rounded-xl border border-stone-200 p-10 text-center">
+    <i class="fa-regular fa-folder-open text-3xl text-stone-300 mb-3"></i>
+    <p class="text-sm font-medium text-stone-700">Aucune annonce trouvée dans cette catégorie.</p>
+    <p class="text-xs text-stone-400 mt-1">Essayez un autre filtre ou publiez une nouvelle annonce.</p>
+  </div>
+
+</div>
+
+<!-- Fenêtre pop-up (modale) élégante de confirmation de suppression -->
+<div id="delete-modal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-xl border border-stone-200 shadow-xl max-w-md w-full p-6 space-y-4">
+    <div class="flex items-start gap-3">
+      <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <div>
+        <h3 class="text-base font-bold text-stone-900">Supprimer cette annonce ?</h3>
+        <p class="text-sm text-stone-500 mt-1">
+          Vous êtes sur le point de supprimer <strong id="modal-annonce-title" class="text-stone-800"></strong>. Cette action est définitive.
+        </p>
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-2 pt-2">
+      <button type="button" onclick="closeDeleteModal()"
+              class="px-4 py-2 text-sm font-medium text-stone-700 bg-white border border-stone-300 hover:bg-stone-50 rounded-lg transition">
+        Annuler
+      </button>
+      <button type="button" onclick="confirmDeleteCard()"
+              class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition">
+        Oui, supprimer
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let activeFilter = "all";
+  let cardToDelete = null;
+
+  const tabs = document.querySelectorAll(".filter-tab");
+  const searchInput = document.getElementById("search-input");
+  const emptyState = document.getElementById("empty-state");
+  const deleteModal = document.getElementById("delete-modal");
+
+  function updateCounts() {
+    const cards = document.querySelectorAll(".annonce-card");
+    let available = 0;
+    let sold = 0;
+    cards.forEach(card => {
+      if (card.dataset.status === "sold") sold++;
+      else available++;
+    });
+    document.getElementById("count-all").textContent = cards.length;
+    document.getElementById("count-available").textContent = available;
+    document.getElementById("count-sold").textContent = sold;
+  }
+
+  function applyFilters() {
+    const query = searchInput.value.trim().toLowerCase();
+    const cards = document.querySelectorAll(".annonce-card");
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+      const matchesStatus = activeFilter === "all" || card.dataset.status === activeFilter;
+      const matchesText = card.dataset.title.includes(query);
+      if (matchesStatus && matchesText) {
+        card.classList.remove("hidden");
+        visibleCount++;
+      } else {
+        card.classList.add("hidden");
+      }
+    });
+
+    emptyState.classList.toggle("hidden", visibleCount > 0);
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+      activeFilter = tab.dataset.filter;
+      tabs.forEach(t => {
+        t.classList.remove("bg-[#00A300]", "text-white");
+        t.classList.add("text-stone-600");
+      });
+      tab.classList.add("bg-[#00A300]", "text-white");
+      tab.classList.remove("text-stone-600");
+      applyFilters();
+    });
+  });
+
+  searchInput.addEventListener("input", applyFilters);
+
+  function toggleSold(button) {
+    const card = button.closest(".annonce-card");
+    const badge = card.querySelector(".status-badge");
+    const isNowSold = card.dataset.status !== "sold";
+
+    card.dataset.status = isNowSold ? "sold" : "available";
+
+    if (isNowSold) {
+      badge.textContent = "Vendu";
+      badge.className = "status-badge inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded bg-stone-900 text-[#FFE600]";
+      button.innerHTML = '<i class="fa-solid fa-rotate-left"></i><span>Remettre en vente</span>';
+    } else {
+      badge.textContent = "En vente";
+      badge.className = "status-badge inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded bg-green-100 text-[#00A300]";
+      button.innerHTML = '<i class="fa-solid fa-check"></i><span>Marquer vendu</span>';
+    }
+
+    updateCounts();
+    applyFilters();
+  }
+
+  function openDeleteModal(button, title) {
+    cardToDelete = button.closest(".annonce-card");
+    document.getElementById("modal-annonce-title").textContent = title;
+    deleteModal.classList.remove("hidden");
+  }
+
+  function closeDeleteModal() {
+    cardToDelete = null;
+    deleteModal.classList.add("hidden");
+  }
+
+  function confirmDeleteCard() {
+    if (cardToDelete) {
+      cardToDelete.remove();
+      updateCounts();
+      applyFilters();
+    }
+    closeDeleteModal();
+  }
+
+  deleteModal.addEventListener("click", (e) => {
+    if (e.target === deleteModal) closeDeleteModal();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeDeleteModal();
+  });
+
+  updateCounts();
+</script>
+{% endblock %}
