@@ -48,21 +48,22 @@ def remove_annonce(annonce_id: int, user_id: int) -> bool:
     finally:
         conn.close()
 
+
 def get_user_by_email(email: str):
     """
     Rôle : Chercher un utilisateur dans la base grâce à son email.
     Retourne : La ligne de l'utilisateur s'il existe, ou None s'il n'existe pas.
     """
-    conn = get_db_connection()  # Ouvre la connexion à database.db
-    cursor = conn.cursor()      # Crée un curseur pour exécuter du SQL
+    conn = get_db_connection()
+    cursor = conn.cursor()
     try:
         cursor.execute(
             "SELECT * FROM users WHERE email = ?",
-            (email,)            # Le '?' protège contre les failles de sécurité (injections SQL)
+            (email,)
         )
-        return cursor.fetchone()  # Récupère le premier résultat trouvé (ou None)
+        return cursor.fetchone()
     finally:
-        conn.close()            # Ferme toujours la connexion, même en cas d'erreur
+        conn.close()
 
 
 def insert_user(name: str, email: str, password_hash: str) -> int:
@@ -80,8 +81,22 @@ def insert_user(name: str, email: str, password_hash: str) -> int:
             """,
             (name, email, password_hash)
         )
-        conn.commit()             # Obligatoire pour sauvegarder définitivement l'ajout
-        return cursor.lastrowid   # Renvoie l'ID du nouvel utilisateur créé
+        conn.commit()
+        return cursor.lastrowid
+    finally:
+        conn.close()
+
+
+def get_annonce_by_id(annonce_id: int):
+    """
+    Rôle : Récupérer une annonce précise par son ID (pour pré-remplir le formulaire de modification).
+    Retourne : La ligne de l'annonce si elle existe, ou None sinon.
+    """
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT * FROM annonces WHERE id = ?", (annonce_id,))
+        return cursor.fetchone()
     finally:
         conn.close()
 
@@ -115,7 +130,67 @@ def update_annonce(annonce_id: int, user_id: int, title: str, city: str, price: 
                 (title, city, price, description, annonce_id, user_id)
             )
         conn.commit()
-        # rowcount > 0 vérifie qu'une ligne a bien été modifiée (donc que l'annonce existait et appartenait bien à user_id)
         return cursor.rowcount > 0
+    finally:
+        conn.close()
+
+
+def fetch_filtered_annonces(
+    title: str | None = None,
+    city: str | None = None,
+    prix_min: int | None = None,
+    prix_max: int | None = None,
+    order: int = 0
+) -> list:
+    """
+    Rôle : Récupérer les annonces depuis la base en appliquant les filtres et le tri choisis.
+    Retourne : Une liste de lignes SQLite contenant chaque annonce et le nom de son vendeur.
+    """
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        # 1. Requête de base :
+        # - JOIN users permet de récupérer le nom du vendeur (author_name) en plus des infos de l'annonce.
+        # - WHERE 1=1 est toujours vrai : cela permet d'ajouter facilement des "AND ..."
+        #   à la suite selon les filtres actifs, sans se soucier de savoir lequel est le premier.
+        query = """
+            SELECT annonces.*, users.name AS author_name
+            FROM annonces
+            JOIN users ON annonces.user_id = users.id
+            WHERE 1=1
+        """
+        # Liste qui stocke les valeurs des filtres dans l'ordre des '?' (protège contre les injections SQL)
+        params = []
+
+        # 2. Ajout dynamique des filtres s'ils ont été renseignés :
+        if title:
+            # LIKE avec '%...%' cherche le mot-clé n'importe où dans le titre
+            query += " AND annonces.title LIKE ?"
+            params.append(f"%{title}%")
+
+        if city:
+            query += " AND annonces.city LIKE ?"
+            params.append(f"%{city}%")
+
+        if prix_min is not None:
+            query += " AND annonces.price >= ?"
+            params.append(prix_min)
+
+        if prix_max is not None:
+            query += " AND annonces.price <= ?"
+            params.append(prix_max)
+
+        # 3. Tri des résultats selon la valeur de 'order' :
+        if order == 1:
+            query += " ORDER BY annonces.price ASC"          # 1 = prix croissant
+        elif order == 2:
+            query += " ORDER BY annonces.price DESC"         # 2 = prix décroissant
+        else:
+            # 0 (par défaut) = plus récent en premier (id DESC départage deux annonces créées à la même seconde)
+            query += " ORDER BY annonces.created_at DESC, annonces.id DESC"
+
+        # 4. Exécution finale et renvoi de toutes les lignes trouvées
+        cursor.execute(query, params)
+        return cursor.fetchall()
     finally:
         conn.close()
