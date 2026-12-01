@@ -57,7 +57,32 @@ def connexion():
 
 @app.route("/inscription", methods=["GET", "POST"])
 def inscription():
-  return render_template("inscription.html")
+    if request.method == "POST":
+        name = request.form.get("name")
+        email = request.form.get("email")
+        password = request.form.get("password")
+        confirm_password = request.form.get("confirm_password")
+
+        try:
+            compte_cree = crud.create_user(
+                name=name,
+                email=email,
+                password=password,
+                confirm_password=confirm_password
+            )
+            if not compte_cree:
+                flash("Un compte existe déjà avec cette adresse e-mail.")
+                return render_template("inscription.html")
+
+            user = database.get_user_by_email(email.strip())
+            session["user_id"] = user["id"]
+            session["user_name"] = user["name"]
+            return redirect(url_for("index"))
+
+        except ValueError as e:
+            flash(str(e))
+
+    return render_template("inscription.html")
 
 @app.route("/ajouter", methods=["GET", "POST"])
 def ajouter():

@@ -41,27 +41,26 @@ def delete_annonce(annonce_id: int, user_id: int) -> bool:
     return database.remove_annonce(annonce_id=int(annonce_id), user_id=int(user_id))
 
 
-def create_user(name: str, email: str, password: str) -> bool:
+def create_user(name: str, email: str, password: str, confirm_password: str) -> bool:
     """
-    Rôle : Valider les données d'inscription, chiffrer le mot de passe et créer le compte.
+    Rôle : Valider les données d'inscription, vérifier la confirmation du mot de passe,
+           chiffrer le mot de passe et créer le compte.
     Retourne : True si le compte est créé, False si l'email est déjà utilisé.
     """
-    # 1. Vérification que les champs ne sont pas vides (.strip() enlève les espaces inutiles)
     if not name or not name.strip():
         raise ValueError("Le nom est obligatoire.")
     if not email or not email.strip():
         raise ValueError("L'email est obligatoire.")
     if not password or len(password) < 4:
         raise ValueError("Le mot de passe doit contenir au moins 4 caractères.")
+    if password != confirm_password:
+        raise ValueError("Les deux mots de passe ne correspondent pas.")
 
-    # 2. Vérification dans la base que l'email n'est pas déjà pris
     if database.get_user_by_email(email.strip()):
         return False
 
-    # 3. Chiffrement du mot de passe (on ne stocke jamais un mot de passe en clair)
     password_hash = generate_password_hash(password)
 
-    # 4. Enregistrement en base via database.py
     database.insert_user(
         name=name.strip(),
         email=email.strip(),
