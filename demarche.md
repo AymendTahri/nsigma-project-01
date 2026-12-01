@@ -69,3 +69,16 @@ Pour garantir la stabilité de la branche principale `main` et éviter les confl
   * **Idir** : création du schéma de la base de données SQLite (`users` et `listings`).
 
   * **Rayan** : mise en place de l'architecture complète du dépôt GitHub, du squelette de l'application (`app.py`, `templates/base.html`, `templates/index.html`, `requirements.txt`, `.gitignore`) ainsi que de la documentation (`README.md`, `ARCHITECTURE_DB.md`, `demarche.md`).
+
+### Vendredi — Développement Back-end (CRUD) et Maquettes Front-end
+
+* **Eymen** : implémentation de la connexion SQLite (`database.py`), des fonctions de création et de suppression d'annonces (`crud.py`) et des routes associées dans `app.py`.
+
+* **Rayan** : conception de la maquette UI (`Maquette – Site de petites annonces lebonimag.pdf`) et réalisation des templates HTML/Tailwind (`_card.html`, `ajouter.html`, `connexion.html`, `detail.html`, `inscription.html`, `modifier.html`, `profil.html`).
+
+### Dimanche — Compléments Front-end et finalisation de l'interface
+
+* **Ilias** :
+  * Création de la page `templates/mes_annonces.html` (onglets de filtrage en direct, recherche instantanée, bascule du statut vendu, modale de confirmation de suppression et balises Jinja prêtes pour l'intégration back-end) et ajout de la route `/mes-annonces` dans `app.py`.
+  * Mise en place du dossier `static/uploads/` (`default.jpg` et `exemple1.jpg`) pour le rendu des photos et l'image par défaut.
+  * Amélioration de `templates/base.html` : prise en charge des messages flash (`get_flashed_messages`), ajout du lien « Mes annonces », du bouton de déconnexion et du pied de page (`footer`).
