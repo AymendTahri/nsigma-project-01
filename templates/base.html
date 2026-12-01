@@ -5,21 +5,94 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}lebonimag{% endblock %}</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body class="bg-[#FAF7F2] text-stone-900 min-h-screen flex flex-col">
-
-  <header class="border-b border-stone-200/80">
+  {# {% set is_loged = true %} #}
+  <header class="bg-[#FAF7F2] border-b border-stone-200/80">
     <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-      <a href="/" class="text-xl font-bold tracking-tight">lebonimag</a>
-      <a href="/ajouter" class="bg-[#C2410C] hover:bg-[#9A3412] text-white text-sm font-medium px-4 py-2 rounded-lg">
-        Déposer une annonce
+      <a href="/" class="text-xl font-bold tracking-tight text-stone-900">
+        lebon<span class="text-[#00A300]">imag</span>
       </a>
+
+      {% if is_loged or session.get("user_id") %}
+        <div class="flex items-center gap-2 sm:gap-3">
+          <a href="/mes-annonces"
+             class="text-stone-700 hover:text-[#00A300] text-sm font-medium px-3 py-2 rounded-lg transition">
+            Mes annonces
+          </a>
+          <a href="/ajouter"
+             class="bg-[#00A300] hover:bg-[#008800] text-white hover:text-[#FFE600] text-sm font-medium px-4 py-2 rounded-lg transition">
+            Déposer une annonce
+          </a>
+          <a href="/profil"
+             aria-label="Mon profil"
+             title="Mon profil"
+             class="w-9 h-9 rounded-full bg-white border border-[#00A300] text-[#00A300] hover:bg-[#00A300] hover:text-[#FFE600] flex items-center justify-center transition">
+            <i class="fa-regular fa-user text-sm"></i>
+          </a>
+          <a href="/deconnexion"
+             aria-label="Se déconnecter"
+             title="Se déconnecter"
+             class="w-9 h-9 rounded-full bg-white border border-stone-300 text-stone-600 hover:border-red-500 hover:text-red-600 flex items-center justify-center transition">
+            <i class="fa-solid fa-right-from-bracket text-sm"></i>
+          </a>
+        </div>
+      {% else %}
+        <div class="flex items-center gap-2">
+          <a href="/connexion"
+             class="bg-white hover:bg-[#00A300] text-[#00A300] hover:text-[#FFE600] text-sm font-medium px-4 py-2 rounded-lg border border-[#00A300] transition">
+            Se connecter
+          </a>
+          <a href="/inscription"
+             class="bg-[#00A300] hover:bg-[#008800] text-white hover:text-[#FFE600] text-sm font-medium px-4 py-2 rounded-lg transition">
+            S'inscrire
+          </a>
+        </div>
+      {% endif %}
     </div>
   </header>
 
   <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="space-y-2 mb-6">
+          {% for category, message in messages %}
+            <div class="flash-message flex items-center justify-between gap-3 px-4 py-3 rounded-lg border text-sm font-medium
+                        {% if category == 'error' %}bg-red-50 border-red-200 text-red-700
+                        {% elif category == 'success' %}bg-green-50 border-green-200 text-[#00A300]
+                        {% else %}bg-amber-50 border-amber-200 text-stone-800{% endif %}">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid {% if category == 'error' %}fa-circle-exclamation{% elif category == 'success' %}fa-circle-check{% else %}fa-circle-info{% endif %}"></i>
+                <span>{{ message }}</span>
+              </div>
+              <button type="button" onclick="this.closest('.flash-message').remove()"
+                      aria-label="Fermer le message"
+                      class="opacity-70 hover:opacity-100 transition">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
     {% block content %}{% endblock %}
   </main>
+
+  <footer class="bg-[#FAF7F2] border-t border-stone-200/80 mt-10">
+    <div class="max-w-6xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
+      <p>
+        <span class="font-semibold text-stone-800">lebon<span class="text-[#00A300]">imag</span></span>
+        — Petites annonces étudiantes (Grenoble INP / Ensimag)
+      </p>
+      <div class="flex items-center gap-4">
+        <a href="/" class="hover:text-[#00A300] transition">Accueil</a>
+        <a href="/ajouter" class="hover:text-[#00A300] transition">Déposer une annonce</a>
+        <a href="/mes-annonces" class="hover:text-[#00A300] transition">Mes annonces</a>
+      </div>
+    </div>
+  </footer>
 
 </body>
 </html>
