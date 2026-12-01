@@ -80,6 +80,4 @@ def mes_annonces():
     return render_template("mes_annonces.html")
 
 if __name__ == "__main__":
-  app.run(debug=True)
-
     app.run(debug=True)
