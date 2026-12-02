@@ -75,7 +75,7 @@ def modifier_annonce(annonce_id):
 def detail_annonce(annonce_id):
     return render_template("detail.html")
 
-@app.route("/mes-annonces")
+@app.route("/mes_annonces")
 def mes_annonces():
     return render_template("mes_annonces.html")
 

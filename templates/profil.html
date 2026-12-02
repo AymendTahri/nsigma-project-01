@@ -92,21 +92,8 @@
   <!-- Section des annonces du profil en bas de page (cible de #annonces-profil) -->
   <div id="annonces-profil" class="bg-white p-6 rounded-xl shadow border border-gray-200 scroll-mt-6">
     <div class="flex items-center justify-between mb-5">
-      <h2 class="text-xl font-bold text-gray-900">Annonces de ce profil</h2>
-      <a href="/ajouter" class="text-sm font-semibold text-[#00A300] hover:underline">
-        + Nouvelle annonce
-      </a>
+      <h2 class="text-xl font-bold text-gray-900"><a href="/mes_annonces">Mes annonces</a></h2>
     </div>
-
-    {# {% if annonces %} #}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {# {% for annonce in annonces %} #}
-      {% include "_card.html" %}
-      {# {% endfor %} #}
-    </div>
-    {# {% else %} #}
-    {# <p class="text-gray-500 text-center py-8">Aucune annonce publiée pour le moment.</p> #}
-    {# {% endif %} #}
   </div>
 
 </div>
