@@ -17,6 +17,15 @@ def upload_image(file_storage) -> str:
     if not file_storage or not file_storage.filename:
         return "default.jpg"
 
+    filename = file_storage.filename
+    content_type = file_storage.mimetype or "application/octet-stream"
+    if content_type not in ALLOWED_IMAGE_TYPES:
+        raise ValueError("Le fichier doit etre une image JPEG, PNG, WebP ou GIF.")
+
+    file_bytes = file_storage.stream.read(MAX_IMAGE_SIZE + 1)
+    if len(file_bytes) > MAX_IMAGE_SIZE:
+        raise ValueError("La photo ne doit pas depasser 10 Mo.")
+
     cloud_name = os.getenv("CLOUDINARY_CLOUD_NAME", "").strip()
     api_key = os.getenv("CLOUDINARY_API_KEY", "").strip()
     api_secret = os.getenv("CLOUDINARY_API_SECRET", "").strip()
@@ -32,14 +41,6 @@ def upload_image(file_storage) -> str:
     signature = hashlib.sha1(params_to_sign.encode("utf-8")).hexdigest()
 
     boundary = "----LebonimagBoundary7MA4YWxkTrZu0gW"
-    file_bytes = file_storage.read()
-    filename = file_storage.filename
-    content_type = file_storage.mimetype or "application/octet-stream"
-    if content_type not in ALLOWED_IMAGE_TYPES:
-        raise ValueError("Le fichier doit etre une image JPEG, PNG, WebP ou GIF.")
-    if len(file_bytes) > MAX_IMAGE_SIZE:
-        raise ValueError("La photo ne doit pas depasser 10 Mo.")
-
     parts = []
     for name, value in [("timestamp", timestamp), ("api_key", api_key), ("signature", signature), ("folder", folder)]:
         parts.append(

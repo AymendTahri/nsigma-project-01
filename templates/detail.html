@@ -73,7 +73,7 @@
           </div>
           <div>
             <p class="text-xs text-stone-400">Vendeur</p>
-            <a href="{{ url_for('profil') }}" class="text-sm font-semibold text-stone-900 hover:text-[#00A300] transition">
+            <a href="{{ url_for('profil_vendeur', user_id=annonce['user_id']) }}" class="text-sm font-semibold text-stone-900 hover:text-[#00A300] transition">
               {{ annonce["author_name"] or "Vendeur" }}
             </a>
           </div>

@@ -63,6 +63,7 @@
         <a href="{{ url_for('detail_annonce', annonce_id=annonce['id']) }}" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-white text-stone-700">Voir</a>
         <a href="{{ url_for('modifier_annonce', annonce_id=annonce['id']) }}" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#00A300] bg-white text-[#00A300]">Modifier</a>
         <form method="POST" action="{{ url_for('supprimer_annonce', annonce_id=annonce['id']) }}" onsubmit="return confirm('Supprimer cette annonce ?');">
+          <input type="hidden" name="return_to" value="mes_annonces">
           <button type="submit" aria-label="Supprimer l'annonce" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-300 bg-white text-red-700">
             Supprimer
           </button>
