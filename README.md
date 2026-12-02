@@ -159,8 +159,8 @@ requirements.txt   Dépendances Python
 - Création, modification et suppression d'annonces
 - Restrictions d'accès sur les annonces appartenant à l'utilisateur
 - Statut disponible / vendu
-- Profil utilisateur
-- Upload Cloudinary avec validation du type et taille des images
+- Profil utilisateur et pages publiques des vendeurs
+- Upload Cloudinary facultatif avec validation du type et de la taille des images
 
 ## Vérification rapide
 

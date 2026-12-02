@@ -198,6 +198,12 @@ def get_user(user_id: int) -> dict | None:
     return database.get_user_by_id(int(user_id))
 
 
+def get_public_user(user_id: int) -> dict | None:
+    if not user_id:
+        return None
+    return database.get_public_user_by_id(int(user_id))
+
+
 def update_user(user_id: int, name: str, email: str) -> bool:
     if not name or not name.strip():
         raise ValueError("Le nom est obligatoire.")

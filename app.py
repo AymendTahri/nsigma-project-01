@@ -58,6 +58,8 @@ def supprimer_annonce(annonce_id):
         return redirect(url_for("connexion"))
 
     crud.delete_annonce(annonce_id=annonce_id, user_id=session["user_id"])
+    if request.form.get("return_to") == "mes_annonces":
+        return redirect(url_for("mes_annonces"))
     return redirect(url_for("index"))
 
 
@@ -134,6 +136,16 @@ def detail_annonce(annonce_id):
         flash("Annonce introuvable.")
         return redirect(url_for("index"))
     return render_template("detail.html", annonce=annonce)
+
+
+@app.route("/vendeur/<int:user_id>")
+def profil_vendeur(user_id):
+    user = crud.get_public_user(user_id)
+    if not user:
+        flash("Vendeur introuvable.")
+        return redirect(url_for("index"))
+    annonces = crud.get_user_annonces(user_id)
+    return render_template("vendeur.html", user=user, annonces=annonces)
 
 
 @app.route("/mes_annonces")

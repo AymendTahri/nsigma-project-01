@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Annonces de {{ user["name"] }} - lebonimag{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+  <div class="pb-5 border-b border-stone-200">
+    <p class="text-xs text-stone-400">Profil vendeur</p>
+    <h1 class="text-2xl font-bold tracking-tight text-stone-900">{{ user["name"] }}</h1>
+    {% if user.get("created_at") %}
+      <p class="text-sm text-stone-500 mt-1">Membre depuis le {{ user["created_at"][:10] }}</p>
+    {% endif %}
+  </div>
+
+  <section>
+    <h2 class="text-lg font-semibold text-stone-900 mb-4">Annonces publiées</h2>
+    {% if annonces %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {% for annonce in annonces %}
+          {% include "_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-sm text-stone-500 py-8">Ce vendeur n'a pas encore publié d'annonce.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

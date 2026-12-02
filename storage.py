@@ -1,9 +1,14 @@
-import os
-from urllib import request as urlrequest
 import hashlib
-import time
 import json
+import os
+from pathlib import Path
+import time
+from urllib import error as urlerror
+from urllib import request as urlrequest
+from dotenv import load_dotenv
 
+ENV_PATH = Path(__file__).resolve().parent / ".env"
+load_dotenv(dotenv_path=ENV_PATH)
 
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
 MAX_IMAGE_SIZE = 10 * 1024 * 1024
@@ -16,6 +21,19 @@ def upload_image(file_storage) -> str:
     """
     if not file_storage or not file_storage.filename:
         return "default.jpg"
+
+    filename = (
+        file_storage.filename.replace('"', "")
+        .replace("\r", "")
+        .replace("\n", "")
+    )
+    content_type = file_storage.mimetype or "application/octet-stream"
+    if content_type not in ALLOWED_IMAGE_TYPES:
+        raise ValueError("Le fichier doit etre une image JPEG, PNG, WebP ou GIF.")
+
+    file_bytes = file_storage.stream.read(MAX_IMAGE_SIZE + 1)
+    if len(file_bytes) > MAX_IMAGE_SIZE:
+        raise ValueError("La photo ne doit pas depasser 10 Mo.")
 
     cloud_name = os.getenv("CLOUDINARY_CLOUD_NAME", "").strip()
     api_key = os.getenv("CLOUDINARY_API_KEY", "").strip()
@@ -32,22 +50,23 @@ def upload_image(file_storage) -> str:
     signature = hashlib.sha1(params_to_sign.encode("utf-8")).hexdigest()
 
     boundary = "----LebonimagBoundary7MA4YWxkTrZu0gW"
-    file_bytes = file_storage.read()
-    filename = file_storage.filename
-    content_type = file_storage.mimetype or "application/octet-stream"
-    if content_type not in ALLOWED_IMAGE_TYPES:
-        raise ValueError("Le fichier doit etre une image JPEG, PNG, WebP ou GIF.")
-    if len(file_bytes) > MAX_IMAGE_SIZE:
-        raise ValueError("La photo ne doit pas depasser 10 Mo.")
-
     parts = []
-    for name, value in [("timestamp", timestamp), ("api_key", api_key), ("signature", signature), ("folder", folder)]:
+    for name, value in [
+        ("timestamp", timestamp),
+        ("api_key", api_key),
+        ("signature", signature),
+        ("folder", folder),
+    ]:
         parts.append(
-            f"--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n{value}\r\n".encode("utf-8")
+            f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode(
+                "utf-8"
+            )
         )
 
     parts.append(
-        f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{filename}\"\r\nContent-Type: {content_type}\r\n\r\n".encode("utf-8")
+        f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{filename}"\r\nContent-Type: {content_type}\r\n\r\n'.encode(
+            "utf-8"
+        )
         + file_bytes
         + b"\r\n"
     )
@@ -62,9 +81,13 @@ def upload_image(file_storage) -> str:
         method="POST",
     )
 
-    with urlrequest.urlopen(req, timeout=20) as resp:
-        payload = json.loads(resp.read().decode("utf-8"))
-        secure_url = payload.get("secure_url")
-        if not secure_url:
-            raise RuntimeError("Réponse Cloudinary invalide : secure_url manquant.")
-        return secure_url
+    try:
+        with urlrequest.urlopen(req, timeout=20) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+            secure_url = payload.get("secure_url")
+            if not secure_url:
+                raise RuntimeError("Réponse Cloudinary invalide : secure_url absent.")
+            return secure_url
+    except urlerror.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Erreur Cloudinary ({exc.code}) : {detail}") from exc

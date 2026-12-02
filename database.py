@@ -155,6 +155,14 @@ def get_user_by_id(user_id: int) -> dict | None:
     return _row_to_dict(rs)
 
 
+def get_public_user_by_id(user_id: int) -> dict | None:
+    rs = _execute(
+        "SELECT id, name, created_at FROM users WHERE id = ?",
+        [user_id],
+    )
+    return _row_to_dict(rs)
+
+
 def update_user(user_id: int, name: str, email: str) -> bool:
     rs = _execute(
         "UPDATE users SET name = ?, email = ? WHERE id = ?",
